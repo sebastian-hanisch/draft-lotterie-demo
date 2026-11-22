@@ -88,8 +88,8 @@ Eine Liga mit **30 Mannschaften** spielt eine Saison. Die **K schlechtesten** (w
 
 1. **Saison:** Jede Mannschaft hat eine Stärke in Elo-Punkten (normalverteilt um 0), gewinnt jedes ihrer Spiele unabhängig mit der Elo-Erwartung gegen eine durchschnittliche Mannschaft; Gleichstände entscheidet ein Los.
 2. **Lotterie:** Der Platz *j* in der Lotterie (*j* = 1 ist die schlechteste Mannschaft) hat das **Gewicht** ρ^(*j* − 1). Die Picks werden nacheinander vergeben, jeweils proportional zum Gewicht der noch übrigen Plätze.
-3. **Pickwert:** Pick *j* ist $v_j$ wert; Pick 1 immer 1. Die **Erwartung** eines Platzes ist der mit den Pick-Wahrscheinlichkeiten gewichtete Pickwert.
-4. **Anreiz:** Eine Mannschaft verliert ein Spiel mehr (alles andere gleich). Das setzt sie auf einen schlechteren Platz; der Anreiz ist die Änderung ihrer Erwartung. **Innen** heißt: die Mannschaft stand schon in der Lotterie. **Rand** heißt: die Niederlage bringt sie erst in die Lotterie.
+3. **Pickwert:** Pick *j* ist $v_j$ wert; Pick 1 immer 1. Der **Erwartungswert** eines Platzes ist der mit den Pick-Wahrscheinlichkeiten gewichtete Pickwert.
+4. **Anreiz:** Eine Mannschaft verliert ein Spiel mehr (alles andere gleich). Das setzt sie auf einen schlechteren Platz; der Anreiz ist die Änderung ihres Erwartungswerts. **Innen** heißt: die Mannschaft stand schon in der Lotterie. **Rand** heißt: die Niederlage bringt sie erst in die Lotterie.
 
 | Begriff | Was er hier bedeutet |
 |---|---|
@@ -161,19 +161,19 @@ st.plotly_chart(build_positions(lottery.positions), width="stretch", key="positi
 st.plotly_chart(build_expected(lottery.expected, lottery.values, settings.k), width="stretch", key="expected_chart")
 st.caption(f"Der schlechtesten Mannschaft gehört der erste Pick mit der Wahrscheinlichkeit {pct(lottery.p_top, 1)}; ihr Erwartungswert ist {de(lottery.expected[0], 4)}, der des letzten Platzes {de(lottery.expected[-1], 4)} (Pick 1 = 1).")
 
-st.markdown("**Schritt 3: eine zusätzliche Niederlage.** Für jeden der untersten Plätze dieser Saison: auf welchen Platz fällt die Mannschaft, wenn nur sie ein Spiel mehr verliert, und was ändert das an ihrer Erwartung?")
+st.markdown("**Schritt 3: eine zusätzliche Niederlage.** Für jeden der untersten Plätze dieser Saison: auf welchen Platz fällt die Mannschaft, wenn nur sie ein Spiel mehr verliert, und was ändert das an ihrem Erwartungswert?")
 st.dataframe(
     pd.DataFrame({
         "Platz von unten": [r["rank"] + 1 for r in ex.rows],
         "Siege": [r["wins"] for r in ex.rows],
         "Platz danach": [r["rank_after"] + 1 for r in ex.rows],
-        "Erwartung vorher": [r["ev_before"] for r in ex.rows],
-        "Erwartung danach": [r["ev_after"] for r in ex.rows],
+        "Erwartungswert vorher": [r["ev_before"] for r in ex.rows],
+        "Erwartungswert danach": [r["ev_after"] for r in ex.rows],
         "Änderung": [r["change"] for r in ex.rows],
         "Lage": [r["zone"] for r in ex.rows],
     }),
     hide_index=True, width="stretch",
-    column_config={c: st.column_config.NumberColumn(format="%.4f") for c in ("Erwartung vorher", "Erwartung danach", "Änderung")},
+    column_config={c: st.column_config.NumberColumn(format="%.4f") for c in ("Erwartungswert vorher", "Erwartungswert danach", "Änderung")},
 )
 _show(ev.verdict_example(ev.best_example_row(ex)))
 
@@ -183,15 +183,15 @@ st.markdown("## 🎯 Ergebnis (gemessen an 10.000 Saisonen)")
 inc = a.incentive
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("Schlechteste bekommt Pick 1", pct(lottery.p_top, 1), help="Exakt aus den Gewichten: w₁ geteilt durch die Summe aller Gewichte.")
-m2.metric("Anreiz innerhalb der Lotterie", de(inc.inside, 3), help="Mittlere Änderung der Erwartung (Pick 1 = 1) durch eine zusätzliche Niederlage, nur für Mannschaften, die schon in der Lotterie stehen.")
-m3.metric("Gewinn beim Eintritt in die Lotterie", de(inc.edge, 3), help="Mittlere Änderung der Erwartung (Pick 1 = 1), wenn eine Niederlage eine Mannschaft erst in die Lotterie bringt; nur diese Fälle.")
+m2.metric("Anreiz innerhalb der Lotterie", de(inc.inside, 3), help="Mittlere Änderung des Erwartungswerts (Pick 1 = 1) durch eine zusätzliche Niederlage, nur für Mannschaften, die schon in der Lotterie stehen.")
+m3.metric("Gewinn beim Eintritt in die Lotterie", de(inc.edge, 3), help="Mittlere Änderung des Erwartungswerts (Pick 1 = 1), wenn eine Niederlage eine Mannschaft erst in die Lotterie bringt; nur diese Fälle.")
 m4.metric("Eintritte unter allen Fällen der Zone", pct(inc.edge_share, 1), help="Anteil der Eintritte an den Fällen „Mannschaft steht in der Lotterie“ plus „Mannschaft tritt durch eine Niederlage ein“.")
 st.caption(
     f"Fünf Messungen mit je 2000 Saisonen (Zufalls-Seeds 101 bis 105): Anreiz innen {de(min(inc.inside_by_seed), 3)} bis {de(max(inc.inside_by_seed), 3)}, Gewinn beim Eintritt "
     f"{de(min(inc.edge_by_seed), 3)} bis {de(max(inc.edge_by_seed), 3)}. Gemessen sind {inc.n_inside:,} Fälle innen und {inc.n_edge:,} Eintritte; die beiden Zahlen werden nie zu einer vermischt.".replace(",", ".")
 )
 st.plotly_chart(build_by_rank(inc.by_rank, flat.by_rank, settings.k), width="stretch", key="by_rank_chart")
-st.caption("Je Platz vor der Niederlage: mittlere Änderung der Erwartung durch eine zusätzliche Niederlage (Mittel über alle gemessenen Saisonen, auch wenn sich der Platz nicht ändert). "
+st.caption("Je Platz vor der Niederlage: mittlere Änderung des Erwartungswerts durch eine zusätzliche Niederlage (Mittel über alle gemessenen Saisonen, auch wenn sich der Platz nicht ändert). "
            "Die Rauten zeigen dasselbe bei gleichverteilter Lotterie: innen null, aber ein Ausschlag am ersten Platz außerhalb der Lotterie.")
 
 # --- Kernfrage -----------------------------------------------------------------------------------------------------------------------------
@@ -209,7 +209,7 @@ rows_rho = ev.sweep_rho(counts, settings.k)
 c1, c2 = st.columns(2)
 with c1:
     st.markdown("**Innerhalb der Lotterie**")
-    st.plotly_chart(build_sweep_rho(rows_rho, "inside", "mittlere Änderung der Erwartung", C.COLOR_INSIDE), width="stretch", key="sweep_rho_inside")
+    st.plotly_chart(build_sweep_rho(rows_rho, "inside", "mittlere Änderung des Erwartungswerts", C.COLOR_INSIDE), width="stretch", key="sweep_rho_inside")
 with c2:
     st.markdown("**Beim Eintritt in die Lotterie (Rand)**")
     st.plotly_chart(build_sweep_rho(rows_rho, "edge", "mittlerer Gewinn beim Eintritt", C.COLOR_EDGE), width="stretch", key="sweep_rho_edge")
@@ -305,7 +305,7 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Nur der Gewinn einer Niederlage, nicht ihre Kosten** | Die Zahlen sagen, was eine Niederlage an Pick-Erwartung bringt, nicht ob sie sich lohnt: Playoff-Chancen, Siegprämien und Ruf kosten etwas und fehlen hier. | Wann lohnt Verlieren? |
+| **Nur der Gewinn einer Niederlage, nicht ihre Kosten** | Die Zahlen sagen, was eine Niederlage an Pick-Erwartungswert bringt, nicht ob sie sich lohnt: Playoff-Chancen, Siegprämien und Ruf kosten etwas und fehlen hier. | Wann lohnt Verlieren? |
 | **Pickwert linear oder 1/Pick, Gewichte geometrisch oder Potenz** | Gewählte Formen, keine Messung an einer Liga; die Größenordnung des Anreizes hängt am Pickwert (Experiment 1 zeigt beide Formen), die Gewichtsfamilie verschiebt Innen- und Randwert (Experiment 2). | – |
 | **Siege unabhängig, gegen eine durchschnittliche Mannschaft** | In einer echten Liga hängen die Siege über die Paarungen zusammen (jeder Sieg ist eine Niederlage eines anderen); hier summieren sich die Siege nicht auf die Zahl der Spiele. | – |
 | **Elo-Stärken normalverteilt, eine Streuung für alle Mannschaften** | Gewählt, nicht geschätzt; Experiment 4 misst die Wirkung von Streuung und Saisonlänge auf den Anreiz. | – |
@@ -320,7 +320,7 @@ with st.expander("⚠️ Annahmen, Grenzen und bekannte Probleme"):
     st.markdown(
         """
 **Annahmen:** 30 synthetische Mannschaften; Elo-Stärken normalverteilt um 0; Siege binomial mit der Elo-Erwartung gegen den Durchschnitt, unabhängig zwischen den Mannschaften; Gleichstand per Los; die K Schlechtesten kommen in die Lotterie; Gewichte ρ^(j−1) (Familienvergleich: j^(−s));
-Pickwert linear oder 1/Pick, außerhalb der Lotterie 0; Plackett-Luce-Reihenfolge, exakt gerechnet; Anreiz = Änderung der Erwartung durch eine zusätzliche Niederlage.
+Pickwert linear oder 1/Pick, außerhalb der Lotterie 0; Plackett-Luce-Reihenfolge, exakt gerechnet; Anreiz = Änderung des Erwartungswerts durch eine zusätzliche Niederlage.
 
 **Grenzen:** nur der Gewinn, nicht die Kosten einer Niederlage; keine echten Ligaquoten und keine Aussage über eine bestimmte Liga; keine Gleichgewichtsrechnung (jede Mannschaft einzeln); die exakte Rechnung der Positionen geht bis K = 14.
 
@@ -351,7 +351,7 @@ with st.expander("📐 Mathematische Formulierung"):
     # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
-**Gegeben:** Lotteriegröße $K$, Gewichtsfaktor $\rho$, Pickwert-Form, Zahl der Spiele $G$, Elo-Streuung $\sigma$. **Gesucht:** die Positionsverteilung der Lotterie, die Erwartung $E_k$ je Platz und der Anreiz einer zusätzlichen Niederlage, innen und am Rand.
+**Gegeben:** Lotteriegröße $K$, Gewichtsfaktor $\rho$, Pickwert-Form, Zahl der Spiele $G$, Elo-Streuung $\sigma$. **Gesucht:** die Positionsverteilung der Lotterie, der Erwartungswert $E_k$ je Platz und der Anreiz einer zusätzlichen Niederlage, innen und am Rand.
 
 | Symbol | Bedeutung |
 |---|---|
@@ -359,7 +359,7 @@ with st.expander("📐 Mathematische Formulierung"):
 | $w_j = \rho^{\,j-1}$ | Gewicht des Platzes $j$ der Lotterie ($j = 1$: schlechteste Mannschaft) |
 | $v_j$ | Wert des Picks $j$: $(K+1-j)/K$ oder $1/j$ |
 | $P_{i,j}$ | Wahrscheinlichkeit, dass der Platz $i$ den Pick $j$ bekommt |
-| $E_k$ | Erwartung des Platzes $k$: $\sum_j P_{k,j}\, v_j$; für $k > K$ gilt $E_k = 0$ |
+| $E_k$ | Erwartungswert des Platzes $k$: $\sum_j P_{k,j}\, v_j$; für $k > K$ gilt $E_k = 0$ |
 | $r_i$, $p_i$ | Elo-Stärke und Siegwahrscheinlichkeit der Mannschaft $i$ |
 | $a \to b$ | Übergang vom Platz $a$ auf den Platz $b \le a$ durch eine zusätzliche Niederlage |
 
@@ -375,7 +375,7 @@ $$P_{i,j} = \sum_{S:\ |S| = j-1,\ i \notin S} f(S)\, \frac{w_i}{\sum_{l \notin S
 
 Der Aufwand ist $2^K \cdot K$ Schritte, bei $K = 14$ rund 230 000. Das Restgewicht wird aus den Gewichten außerhalb aufsummiert, nicht als Gesamtgewicht minus Teilmenge: Die Differenz verliert bei kleinem $\rho$ alle Stellen (bei $\rho = 0{,}05$ ist $w_{14} \approx 10^{-17}$).
 
-**Erwartung eines Platzes.**
+**Erwartungswert eines Platzes.**
 
 $$E_k = \sum_{j=1}^{K} P_{k,j}\, v_j$$
 

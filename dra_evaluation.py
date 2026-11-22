@@ -279,7 +279,7 @@ def verdict_core(a: Analysis, flat: Incentive, rank_like: Incentive) -> tuple[st
     edge_text = (f"Schafft die Niederlage erst den Eintritt in die Lotterie, ist sie im Mittel {de(inc.edge, 3)} wert {unit}; solche Eintritte machen {pct(inc.edge_share)} "
                  f"der Fälle der Zone aus (Lotterie plus Eintritte).")
     if a.settings.rho >= 1.0:
-        return "success", (f"Gleichverteilte Lotterie: innerhalb der Lotterie ist eine zusätzliche Niederlage **nichts wert** ({de(inc.inside, 3)}: alle Plätze der Lotterie haben dieselbe Erwartung). "
+        return "success", (f"Gleichverteilte Lotterie: innerhalb der Lotterie ist eine zusätzliche Niederlage **nichts wert** ({de(inc.inside, 3)}: alle Plätze der Lotterie haben denselben Erwartungswert). "
                            f"Je Eintritt gerechnet bleibt der Gewinn aber **am Rand** (andere Zählbasis als innen: Eintritte gegen alle Fälle in der Lotterie). {edge_text}")
     return "warning", (f"Bei ρ = {de(a.settings.rho)} bringt eine zusätzliche Niederlage innerhalb der Lotterie im Mittel **{de(inc.inside, 3)}** {unit}; "
                        f"bei gleichverteilter Lotterie (ρ = 1) wären es {de(flat.inside, 3)}, bei ρ = {de(C.RHO_MIN)} (fast nach Rang) {de(rank_like.inside, 3)}. {edge_text} "
