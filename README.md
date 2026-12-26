@@ -96,10 +96,10 @@ Zahlen aus den Messungen der Demo; Bänder: halbe Einheit der letzten genannten 
 - **Siege unabhängig, gegen einen Durchschnittsgegner.** Jede Mannschaft gewinnt ihre Spiele einzeln mit der Elo-Erwartung gegen eine Mannschaft der Stärke 0; die Siege summieren sich nicht auf die Zahl der Spiele, wie es in einer echten Liga über die Paarungen der Fall wäre. Gleichstand per Los statt fester Tiebreak-Regeln.
 - **Eine Niederlage, alles andere gleich.** Jede Mannschaft wird einzeln betrachtet; wie sich alle zugleich verhalten (Gleichgewicht), wann eine Niederlage überhaupt wählbar ist (Restprogramm, Gegner) und wie sich die anderen Mannschaften anpassen, fehlt.
 - **Messwerte mit festen Zufalls-Seeds.** Fünf Messungen mit je 2.000 Saisonen; die Streuung zwischen ihnen steht in der App, eine Fehlergrenze nicht. Die Normalverteilung der Stärken nutzt `log` und `cos` des Systems (numpy), die Zufallszahlen selbst sind plattformfest; ein Unterschied in der letzten Binärstelle könnte ein einzelnes Spiel
-  kippen, was die Messwerte voraussichtlich nur im Rundungsbereich ändert (auf anderen Plattformen nicht geprüft).
+  kippen, was die Messwerte voraussichtlich nur im Rundungsbereich ändert (die Tests zu den Messwerten laufen in der CI auch unter Linux).
 - **Exakte Rechnung bis K = 14** (2^14 Teilmengen); größere Lotterien werden nicht gerechnet.
-- **Andere Lotterie- und Tauschregeln aus der Literatur** (Munro und Banchio, nur aus einem Zeitungsbericht bekannt, Volltext nicht gelesen) und das **Tauschen von Picks** („Trade the Pick“) sind **nicht nachgerechnet**; sie stehen nur als Hinweis hier.
-- **Nicht im Browser mit echten Klicks geprüft**, nur mit Streamlits AppTest; kein Linux-Lauf (Docker) durchgeführt.
+- **Andere Lotterie- und Tauschregeln** und das **Tauschen von Picks** sind **nicht nachgerechnet**.
+- **Nicht im Browser mit echten Klicks geprüft**, nur mit Streamlits AppTest; unter Linux laufen die Tests nur in der CI (Ubuntu, Python 3.12).
 
 ## Bewusst nicht umgesetzt
 
@@ -110,12 +110,9 @@ Zahlen aus den Messungen der Demo; Bänder: halbe Einheit der letzten genannten 
 - **Lotterien mit mehr als 14 Mannschaften** (die exakte Rekursion wächst mit 2^K).
 - **PDF-Export.**
 
-## Literatur (nicht im Volltext gelesen, Angaben nicht geprüft)
+## Literatur (gelesen)
 
-- Plackett, R. L. (1975): The analysis of permutations. *Applied Statistics* 24 (2), 193–202 (Plackett-Luce-Modell; Original nicht eingesehen, aus dem Gedächtnis).
-- Luce, R. D. (1959): *Individual Choice Behavior: A Theoretical Analysis*. Wiley (Wahlaxiom; Original nicht eingesehen, aus dem Gedächtnis).
-- Munro, Banchio: Arbeit zu Draft-Regeln (nur aus einem Zeitungsbericht bekannt, Volltext nicht gelesen; Titel, Jahr und Inhalt nicht geprüft, keine Aussage über das Ergebnis, **nicht nachgerechnet**).
-- Steele, G. L., Lea, D., Flood, C. H. (2014): Fast splittable pseudorandom number generators. *OOPSLA 2014*, 453–472 (SplitMix64; Original nicht eingesehen).
+- Caron, F., Doucet, A. (2010): Efficient Bayesian inference for generalized Bradley-Terry models. INRIA-Forschungsbericht 7445, arXiv 1011.1761, Einleitung und Abschnitt 4: das Plackett-Luce-Modell, dort nach Luce (1959) und Plackett (1975). Die beiden Originale sind hier nicht zitiert.
 
 ## Verifikation
 

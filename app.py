@@ -312,7 +312,7 @@ st.markdown(
 | **Eine Niederlage mehr, alles andere gleich** | Jede Mannschaft wird einzeln betrachtet; wie sich alle Mannschaften gleichzeitig verhalten (Gleichgewicht) und wann eine Niederlage überhaupt gewählt werden kann (Restprogramm, Gegner) fehlt. | – |
 | **Gleichstand per Los** | Echte Ligen haben feste Tiebreak-Regeln; sie ändern, wie oft eine Niederlage den Platz wechselt. | [`siegtabelle-demo`](https://sebastianhanisch-siegtabelle-demo.streamlit.app/) (Zufall in der Tabelle) |
 | **Keine echten Ligaquoten** | Die Demo nennt keine Quoten einer bestimmten Liga und macht keine Aussage über sie. | – |
-| **Andere Lotterie- und Tauschregeln** | Andere Lotterie- und Tauschregeln aus der Literatur (Munro und Banchio, nur aus einem Zeitungsbericht bekannt) und das Tauschen von Picks sind nicht nachgerechnet; sie stehen in der README nur als Hinweis. | – |
+| **Andere Lotterie- und Tauschregeln** | Andere Lotterie- und Tauschregeln und das Tauschen von Picks sind nicht nachgerechnet. | – |
 """
 )
 
@@ -383,7 +383,7 @@ $$E_k = \sum_{j=1}^{K} P_{k,j}\, v_j$$
 
 $$p_i = \frac{1}{1 + 10^{-r_i/400}}, \qquad \text{Siege}_i \sim \mathrm{Bin}(G, p_i)$$
 
-ordnet die Tabelle nach Siegen (wenigste zuerst), Gleichstände nach einem zufälligen Schlüssel je Mannschaft. Der Platz nach einer zusätzlichen Niederlage ist die Zahl der anderen Mannschaften, die dann schlechter stehen.
+ordnet die Tabelle nach Siegen (wenigste zuerst), Gleichstände nach einem zufälligen Schlüssel je Mannschaft. Der Platz nach einer zusätzlichen Niederlage ist 1 plus die Zahl der anderen Mannschaften, die dann schlechter stehen.
 
 **Anreiz.** Für den Übergang $a \to b$ ist die Änderung $\Delta(a \to b) = E_b - E_a$. Mit der Zählung $T(a, b)$ der Übergänge über alle gemessenen Saisonen und Mannschaften:
 
@@ -397,7 +397,7 @@ Beide Zahlen werden getrennt ausgewiesen. Der Anteil der Eintritte ist $\sum_{a>
 
 $$\bar\Delta_{\text{Rand}} = \bar v = \frac{K+1}{2K} \ \text{(linear)}, \qquad \bar v = \frac{1}{K}\sum_{j=1}^{K} \frac1j \ \text{(1/Pick)}$$
 
-**Literatur** (nicht im Volltext gelesen, Angaben nicht geprüft): Plackett (1975), The analysis of permutations, Applied Statistics 24; Luce (1959), Individual Choice Behavior; Munro und Banchio zu Draft-Regeln (nur aus einem Zeitungsbericht bekannt, Volltext nicht gelesen, keine Aussage über das Ergebnis, nicht nachgerechnet).
+**Literatur** (gelesen): Caron und Doucet (2010), Efficient Bayesian inference for generalized Bradley-Terry models, INRIA-Bericht 7445, arXiv 1011.1761, Einleitung und Abschnitt 4 (Plackett-Luce-Modell, dort nach Luce 1959 und Plackett 1975; die Originale sind hier nicht zitiert).
         """
     )
 
